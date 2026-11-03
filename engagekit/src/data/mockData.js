@@ -24,10 +24,11 @@ export const contentItems = [
     emoji: '🪔',
     category: 'Festive',
     title: 'Diwali Savings Gift',
-    description: 'Share a personalised Diwali message bundled with an interactive savings insight.',
+    description: 'Share Deepavali wishes, with an optional renewal summary for the customer.',
     personas: [],
     languages: ['EN', 'HI', 'MR', 'TE', 'TA'],
     demoType: 'creative',
+    diwaliVersions: true,
   },
   {
     id: '14',

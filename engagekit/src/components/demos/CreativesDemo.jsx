@@ -27,6 +27,11 @@ const THEMES = {
   },
 }
 
+const DIWALI_THEME = {
+  bg: 'bg-gradient-to-b from-[#2a0d00] via-[#4a1a05] to-[#1a0800]',
+  accentColor: '#f5b942',
+}
+
 export default function CreativesDemo({
   item, onShare,
   isCustomerView = false,
@@ -39,7 +44,8 @@ export default function CreativesDemo({
   const name        = rpmName        || user?.name        || 'Your Advisor'
   const designation = rpmDesignation || user?.designation || 'Relationship Portfolio Manager'
 
-  const theme = THEMES[item.category] || THEMES.default
+  const isDiwali = item.diwaliVersions
+  const theme = isDiwali ? { ...THEMES.Festive, ...DIWALI_THEME } : (THEMES[item.category] || THEMES.default)
 
   // Viewing is recorded as completion for creatives.
   useEffect(() => {
@@ -51,20 +57,29 @@ export default function CreativesDemo({
     <div className={`min-h-screen flex flex-col ${!isCustomerView ? 'pb-24' : ''}`}>
       {/* Creative canvas */}
       <div className={`relative flex-1 flex flex-col items-center justify-center min-h-[70vh] ${theme.bg} overflow-hidden`}>
-        <div className="absolute top-10 right-10 w-32 h-32 rounded-full opacity-10" style={{ background: theme.accentColor }} />
-        <div className="absolute bottom-20 left-8 w-20 h-20 rounded-full opacity-10" style={{ background: theme.accentColor }} />
-        <div className="absolute top-1/3 left-1/4 w-2 h-2 rounded-full opacity-30" style={{ background: theme.accentColor }} />
-        <div className="absolute top-1/4 right-1/3 w-2 h-2 rounded-full opacity-30" style={{ background: theme.accentColor }} />
+        <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-10" style={{ background: theme.accentColor }} />
+        <div className="absolute bottom-24 -left-10 w-40 h-40 rounded-full opacity-10" style={{ background: theme.accentColor }} />
+        <div className="absolute top-1/3 left-1/4 w-2 h-2 rounded-full opacity-40" style={{ background: theme.accentColor }} />
+        <div className="absolute top-1/4 right-1/3 w-2 h-2 rounded-full opacity-40" style={{ background: theme.accentColor }} />
+        <div className="absolute top-[18%] left-[12%] w-1.5 h-1.5 rounded-full opacity-30" style={{ background: theme.accentColor }} />
+        <div className="absolute top-[45%] right-[10%] w-1.5 h-1.5 rounded-full opacity-30" style={{ background: theme.accentColor }} />
 
-        <div className="relative z-10 flex flex-col items-center text-center px-8">
-          <span className="text-8xl mb-2 animate-[bounce_3s_ease-in-out_infinite]">{item.emoji}</span>
-          <span className="text-3xl mb-6">{theme.decorEmoji}</span>
-          <p className="text-white/40 text-xs uppercase tracking-[0.3em] mb-3">EngageKit</p>
-          <h2 className="text-3xl md:text-4xl font-bold leading-snug mb-4" style={{ color: theme.accentColor, fontFamily: "'DM Serif Display', serif" }}>
-            {item.title}
+        <div className="relative z-10 flex flex-col items-center text-center px-8 pb-24 pt-10">
+          <span className="text-8xl mb-4 animate-[bounce_3s_ease-in-out_infinite] drop-shadow-[0_0_24px_rgba(245,185,66,0.55)]">{item.emoji}</span>
+          <div className="flex items-center gap-3 mb-5">
+            <span className="h-px w-10" style={{ background: theme.accentColor, opacity: 0.5 }} />
+            <span className="text-lg" style={{ color: theme.accentColor }}>{theme.decorEmoji}</span>
+            <span className="h-px w-10" style={{ background: theme.accentColor, opacity: 0.5 }} />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-bold leading-tight mb-5" style={{ color: theme.accentColor, fontFamily: "'DM Serif Display', serif" }}>
+            {isDiwali ? 'Happy Deepavali' : item.title}
           </h2>
-          <p className="text-white text-base leading-relaxed max-w-xs">{theme.tagline}</p>
-          <p className="text-white/50 text-sm mt-2 max-w-xs">{theme.subline}</p>
+          <p className="text-white text-base leading-relaxed max-w-xs">
+            {isDiwali ? 'May your home be filled with endless warmth, good health, and sweet moments with the ones you hold closest to your heart.' : theme.tagline}
+          </p>
+          <p className="text-white/60 text-sm mt-3 max-w-xs">
+            {isDiwali ? 'Wishing you and your loved ones a sparkling, serene festive season.' : theme.subline}
+          </p>
         </div>
 
         {/* RPM identity strip */}
@@ -78,7 +93,7 @@ export default function CreativesDemo({
             <p className="text-white font-semibold text-sm truncate">{name}</p>
             <p className="text-white/50 text-xs truncate">{designation}</p>
           </div>
-          <p className="text-white/30 text-[10px] flex-shrink-0">EngageKit</p>
+          <p className="text-white/40 text-[10px] flex-shrink-0">Edelweiss Life Insurance</p>
         </div>
       </div>
 

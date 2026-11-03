@@ -407,8 +407,11 @@ export default function AdminDashboard() {
     })
     const rpmSummaryRows = Object.values(rpmSummaryMap).sort((a, b) => b.links - a.links)
 
+    const newShareRow = (id, name) => ({
+      id, name, last7: 0, last30: 0, opened7: 0, opened30: 0,
+    })
     const rpmShareMap = new Map(
-      rpms.map(rpm => [rpm.id, { id: rpm.id, name: rpm.name || 'Unknown', last7: 0, last30: 0 }])
+      rpms.map(rpm => [rpm.id, newShareRow(rpm.id, rpm.name || 'Unknown')])
     )
     const rpmIdsByName = new Map(
       rpms.filter(rpm => rpm.name).map(rpm => [rpm.name.trim().toLowerCase(), rpm.id])
@@ -419,14 +422,22 @@ export default function AdminDashboard() {
       const name = l.rpm_name || 'Unknown'
       const key = l.rpm_id || rpmIdsByName.get(name.trim().toLowerCase()) || `name:${name}`
       if (!rpmShareMap.has(key)) {
-        rpmShareMap.set(key, { id: key, name, last7: 0, last30: 0 })
+        rpmShareMap.set(key, newShareRow(key, name))
       }
       const createdAt = new Date(l.created_at)
       const row = rpmShareMap.get(key)
-      if (createdAt >= last30Cutoff) row.last30++
-      if (createdAt >= last7Cutoff) row.last7++
+      const wasOpened = (intersByLinkId[l.id] || []).some(i => i.action === 'opened')
+      if (createdAt >= last30Cutoff) {
+        row.last30++
+        if (wasOpened) row.opened30++
+      }
+      if (createdAt >= last7Cutoff) {
+        row.last7++
+        if (wasOpened) row.opened7++
+      }
     })
     const rpmShareRows = [...rpmShareMap.values()]
+      .map(r => ({ ...r, rate7: pct(r.opened7, r.last7), rate30: pct(r.opened30, r.last30) }))
       .sort((a, b) => b.last30 - a.last30 || a.name.localeCompare(b.name))
 
     // ── Engagement Activity — filter at interaction level, not link level ─────
@@ -737,28 +748,32 @@ export default function AdminDashboard() {
             </table>
           </div>
           ) : (
-            <div className="max-w-2xl bg-white rounded-xl border border-[#e4e7f0] overflow-x-auto">
-              <table className="w-full min-w-[560px]">
+            <div className="bg-white rounded-xl border border-[#e4e7f0] overflow-x-auto">
+              <table className="w-full min-w-[760px]">
                 <thead>
                   <tr>
                     <Th>RPM Name</Th>
                     <Th right>Shared in Last 7 Days</Th>
+                    <Th right>Open Rate (7 Days)</Th>
                     <Th right>Shared in Last 30 Days</Th>
+                    <Th right>Open Rate (30 Days)</Th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <LoadingRow cols={3} />
+                    <LoadingRow cols={5} />
                   ) : d?.rpmShareRows?.length ? (
                     d.rpmShareRows.map(r => (
                       <tr key={r.id} className="border-t border-[#f0f2f7] hover:bg-gray-50/50">
                         <Td>{r.name}</Td>
                         <Td right>{r.last7}</Td>
+                        <Td right>{r.rate7}</Td>
                         <Td right>{r.last30}</Td>
+                        <Td right>{r.rate30}</Td>
                       </tr>
                     ))
                   ) : (
-                    <EmptyRow cols={3} msg="No RPM profiles found." />
+                    <EmptyRow cols={5} msg="No RPM profiles found." />
                   )}
                 </tbody>
               </table>

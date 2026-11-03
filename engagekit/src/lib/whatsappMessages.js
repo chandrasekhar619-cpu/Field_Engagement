@@ -12,7 +12,6 @@ ${link}
 Best regards,
 
 ${rpmName}
-(Service Manager)
 Edelweiss Life Insurance Company`,
   'Protector': (name, link, rpmName) => `Hi ${name},
 
@@ -26,7 +25,6 @@ ${link}
 Best regards,
 
 ${rpmName}
-(Service Manager)
 Edelweiss Life Insurance Company`,
   'Caregiver': (name, link, rpmName) => `Hi ${name},
 
@@ -40,7 +38,6 @@ ${link}
 Best regards,
 
 ${rpmName}
-(Service Manager)
 Edelweiss Life Insurance Company`,
   'Thinker':   (name, link, rpmName) => `Hi ${name},
 
@@ -54,7 +51,6 @@ ${link}
 Best regards,
 
 ${rpmName}
-(Service Manager)
 Edelweiss Life Insurance Company`,
   generic:     (name, link, rpmName) => `Hi ${name},
 
@@ -68,7 +64,6 @@ ${link}
 Best regards,
 
 ${rpmName}
-(Service Manager)
 Edelweiss Life Insurance Company`,
   },
   'fire-calculator': {
@@ -356,15 +351,14 @@ function stripExistingSignature(message = '') {
   return message.replace(/\n+\s*Best regards,?\s*\n+[\s\S]*$/i, '').trim()
 }
 
-function buildSignature(rpmName, designation) {
+function buildSignature(rpmName) {
   const safeRpmName = rpmName || 'Your Advisor'
-  const safeDesignation = designation || 'Service Manager'
-  return `Best regards,\n\n${safeRpmName}\n(${safeDesignation})\nEdelweiss Life Insurance`
+  return `Best regards,\n\n${safeRpmName}\nEdelweiss Life Insurance`
 }
 
-function withStandardSignature(message, rpmName, designation) {
+  function withStandardSignature(message, rpmName) {
   const body = stripExistingSignature(message)
-  return `${body}\n\n${buildSignature(rpmName, designation)}`
+    return `${body}\n\n${buildSignature(rpmName)}`
 }
 
 function renewalPolicyInline(context = {}) {
@@ -397,7 +391,44 @@ function withMessageContext(message, context = {}) {
   return `${message.slice(0, greetingBreak)}\n\n${contextLine}\n\n${message.slice(greetingBreak + 2)}`
 }
 
+function formatDiwaliDueDate(value = '') {
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value)
+  const date = m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date(value)
+  if (!value || isNaN(date.getTime())) return value
+  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+export const DIWALI_VERSIONS = {
+  wishes: 'Diwali wishes only',
+  renewal: 'Diwali wishes + renewal summary',
+}
+
+function getDiwaliMessage(version, customerName, link, rpmName, context = {}) {
+  const name = customerName || 'there'
+  const advisor = rpmName || 'Your Advisor'
+  const footer = `Warm regards,\n${advisor}\n*Edelweiss Life Insurance*`
+  const linkLine = link ? `\n\n\ud83d\udc49 ${link}` : ''
+
+  if (version === 'renewal') {
+    const amount = Number(String(context.premium ?? '').replace(/[^\d.]/g, ''))
+    const ph = context.placeholders
+    const details = [
+      (ph || context.policyNumber) && `\u2022 *Policy No:* ${context.policyNumber || '[Policy Number]'}`,
+      (ph || context.dueDate) && `\u2022 *Due Date:* ${context.dueDate ? formatDiwaliDueDate(context.dueDate) : '[Due Date]'}`,
+      (ph || amount > 0) && `\u2022 *Premium Due:* \u20b9${amount > 0 ? amount.toLocaleString('en-IN') : '[Amount]'}`,
+    ].filter(Boolean).join('\n\n')
+
+    return `Dear ${name},\n\nWe wish you a luminous, joyful, and blessed Deepavali!\n\nWhile you brighten every corner of your home with lights and sweets, remember the quietest, most powerful gift you give your family: the promise that they will always be protected and secure.\n\nTo ensure your family\u2019s safety net and accumulated benefits stay completely uninterrupted, here is a quick summary of your upcoming policy renewal:\n\n${details}\n\nThank you for letting us protect what your heart holds closest. Have a safe, healthy, and prosperous festive season!${linkLine}\n\n${footer}`
+  }
+
+  return `Dear ${name},\n\nWe wish you and your loved ones a sparkling, serene, and Happy Deepavali!\n\nDiyas illuminate our doorsteps, but the purest light in your home is the laughter of your children and the peace of mind of your elders. By standing guard over their future, you ensure that no matter what storms come, their world will never go dark.\n\nMay your home always be filled with endless warmth, good health, and sweet moments with the ones you hold closest to your heart.${linkLine}\n\n${footer}`
+}
+
 export function getWhatsAppMessage(demoType, persona, customerName, link, rpmName, context = {}) {
+  if (context.diwaliVersion) {
+    return getDiwaliMessage(context.diwaliVersion, customerName, link, rpmName, context)
+  }
+
   const variants = MESSAGES[demoType] || MESSAGES.creative
   const fn = (persona && variants[persona]) ? variants[persona] : variants.generic
 
@@ -406,8 +437,7 @@ export function getWhatsAppMessage(demoType, persona, customerName, link, rpmNam
     const phoneLine = phone ? ` (+91 ${phone})` : ''
     return withStandardSignature(
       `Hi ${customerName || 'there'},\n\nI\u2019m ${rpmName || 'your Relationship Manager'}, your Relationship Manager from Edelweiss Life Insurance.\n\nPlease save my number${phoneLine} and feel free to reach out anytime for any policy-related queries or assistance.\n\nAlso, here\u2019s a quick 1-minute activity for you\u2014discover your Money Personality:\n\n\ud83d\udc49 ${link}`,
-      rpmName || 'Your Advisor',
-      context.designation
+      rpmName || 'Your Advisor'
     )
   }
 

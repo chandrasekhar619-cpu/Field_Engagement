@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 import { generateShareImage } from '../lib/generateShareImage'
-import { getWhatsAppMessage } from '../lib/whatsappMessages'
+import { getWhatsAppMessage, DIWALI_VERSIONS } from '../lib/whatsappMessages'
 
 // ── Link base URL — uses current origin so localhost works during dev ─────────
 function linkUrl(token) { return `${window.location.origin}/c?token=${token}` }
@@ -85,8 +85,8 @@ function InteractivePreview({ item, name }) {
   )
 }
 
-function WaMessagePreview({ demoType, persona, customerName, contentTitle, rpmPhone, designation }) {
-  const message = getWhatsAppMessage(demoType, persona, customerName || '[Customer Name]', '[link]', '[Service Manager Name]', { contentTitle, rpmPhone, designation })
+function WaMessagePreview({ demoType, persona, customerName, contentTitle, rpmPhone, designation, extraContext = {} }) {
+  const message = getWhatsAppMessage(demoType, persona, customerName || '[Customer Name]', '[link]', '[Your Name]', { contentTitle, rpmPhone, designation, ...extraContext })
   return (
     <div className="px-4 py-3 bg-gray-50 border-t border-[#e4e7f0]">
       <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-2">WhatsApp message preview</p>
@@ -113,6 +113,8 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
   const [imageGenerating,  setImageGenerating]  = useState(false)
   const [usePersonaMessage, setUsePersonaMessage] = useState(true)
   const [waPhoneNumber,    setWaPhoneNumber]    = useState('')
+  const [diwaliVersion,    setDiwaliVersion]    = useState('wishes')
+  const [renewalInfo,      setRenewalInfo]      = useState(null)
 
   const isCreative = item.demoType === 'creative'
   const hasShareImage = Boolean(item.shareImageSrc)
@@ -128,6 +130,40 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
       setSelected(preselectedCustomer)
     }
   }, [preselectedCustomer?.id])
+
+  // Pull policy number, due date and premium for the Diwali renewal-summary version
+  useEffect(() => {
+    if (!item.diwaliVersions || !selected?.id) { setRenewalInfo(null); return }
+    let cancelled = false
+    ;(async () => {
+      const { data: cust } = await supabase
+        .from('customers')
+        .select('policy_number, premium_due_date')
+        .eq('id', selected.id)
+        .single()
+      const policyNumber = cust?.policy_number || selected.policy_number || selected.policyNumber || ''
+      let premium = ''
+      if (policyNumber) {
+        const { data: meta } = await supabase
+          .from('policy_metadata')
+          .select('premium')
+          .eq('policy_number', policyNumber)
+          .maybeSingle()
+        premium = meta?.premium != null ? String(meta.premium) : ''
+      }
+      if (!cancelled) {
+        setRenewalInfo({ policyNumber, dueDate: cust?.premium_due_date || selected.premium_due_date || '', premium })
+      }
+    })()
+    return () => { cancelled = true }
+  }, [item.diwaliVersions, selected?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const diwaliContext = item.diwaliVersions
+    ? {
+        diwaliVersion,
+        ...(diwaliVersion === 'renewal' && renewalInfo ? renewalInfo : {}),
+      }
+    : {}
 
   // Server-side search — minimum 2 characters, top 20 results
   useEffect(() => {
@@ -254,7 +290,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
         selected.name || 'there',
         item.messageOnly ? '' : linkUrl(token),
         user?.name || 'Your Advisor',
-        { contentTitle: item.title, rpmPhone: user?.phone || '', designation: user?.designation || 'Relationship Manager' }
+        { contentTitle: item.title, rpmPhone: user?.phone || '', designation: user?.designation || 'Relationship Manager', ...diwaliContext }
       )
     : ''
 
@@ -295,6 +331,24 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 ? <CreativePreview item={item} name={name} designation={designation} />
                 : <InteractivePreview item={item} name={name} />
               }
+              {item.diwaliVersions && (
+                <div className="px-4 pt-3 pb-1 bg-gray-50 border-t border-[#e4e7f0]">
+                  <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-2">Message version</p>
+                  <div className="flex bg-white border border-[#e4e7f0] rounded-lg overflow-hidden">
+                    {Object.entries(DIWALI_VERSIONS).map(([key, label]) => (
+                      <button
+                        key={key}
+                        onClick={() => setDiwaliVersion(key)}
+                        className={`flex-1 px-2 py-2 text-xs font-medium transition-colors border-r border-[#e4e7f0] last:border-r-0 ${
+                          diwaliVersion === key ? 'bg-[#0f1f3d] text-white' : 'text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <WaMessagePreview
                 demoType={item.demoType}
                 persona={preselectedCustomer?.persona}
@@ -302,6 +356,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 contentTitle={item.title}
                 rpmPhone={user?.phone}
                 designation={designation}
+                extraContext={item.diwaliVersions ? { ...diwaliContext, placeholders: !selected } : {}}
               />
             </div>
 
@@ -441,7 +496,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
               <div className="flex flex-col gap-2">
                 <p className="text-gray-400 text-[10px] uppercase tracking-wider">Message to be sent</p>
                 <div className="bg-[#dcf8c6] rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
-                  <p className="text-gray-700 text-sm leading-relaxed">{activeMsg}</p>
+                  <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">{activeMsg}</p>
                 </div>
                 {selected?.persona && (
                   <button
