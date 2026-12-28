@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 import { generateShareImage } from '../lib/generateShareImage'
-import { getWhatsAppMessage, DIWALI_VERSIONS } from '../lib/whatsappMessages'
+import { getWhatsAppMessage, DIWALI_VERSIONS, NEW_YEAR_VERSIONS } from '../lib/whatsappMessages'
 
 // ── Link base URL — uses current origin so localhost works during dev ─────────
 function linkUrl(token) { return `${window.location.origin}/c?token=${token}` }
@@ -85,8 +85,8 @@ function InteractivePreview({ item, name }) {
   )
 }
 
-function WaMessagePreview({ demoType, persona, customerName, contentTitle, rpmPhone, designation, extraContext = {} }) {
-  const message = getWhatsAppMessage(demoType, persona, customerName || '[Customer Name]', '[link]', '[Your Name]', { contentTitle, rpmPhone, designation, ...extraContext })
+function WaMessagePreview({ demoType, persona, customerName, contentTitle, rpmPhone, rpmName, designation, extraContext = {} }) {
+  const message = getWhatsAppMessage(demoType, persona, customerName || '[Customer Name]', '[link]', rpmName || '[Your Name]', { contentTitle, rpmPhone, designation, ...extraContext })
   return (
     <div className="px-4 py-3 bg-gray-50 border-t border-[#e4e7f0]">
       <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-2">WhatsApp message preview</p>
@@ -133,7 +133,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
 
   // Pull policy number, due date and premium for the Diwali renewal-summary version
   useEffect(() => {
-    if (!item.diwaliVersions || !selected?.id) { setRenewalInfo(null); return }
+    if ((!item.diwaliVersions && !item.newYearVersions) || !selected?.id) { setRenewalInfo(null); return }
     let cancelled = false
     ;(async () => {
       const { data: cust } = await supabase
@@ -152,11 +152,11 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
         premium = meta?.premium != null ? String(meta.premium) : ''
       }
       if (!cancelled) {
-        setRenewalInfo({ policyNumber, dueDate: cust?.premium_due_date || selected.premium_due_date || '', premium })
+        setRenewalInfo({ customerId: selected.id, policyNumber, dueDate: cust?.premium_due_date || selected.premium_due_date || '', premium })
       }
     })()
     return () => { cancelled = true }
-  }, [item.diwaliVersions, selected?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item.diwaliVersions, item.newYearVersions, selected?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const diwaliContext = item.diwaliVersions
     ? {
@@ -164,6 +164,15 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
         ...(diwaliVersion === 'renewal' && renewalInfo ? renewalInfo : {}),
       }
     : {}
+  const currentRenewalInfo = renewalInfo?.customerId === selected?.id ? renewalInfo : null
+  const renewalLoading = Boolean(selected?.id && !currentRenewalInfo)
+  const newYearContext = item.newYearVersions
+    ? { newYearVersion: diwaliVersion, ...(diwaliVersion === 'renewal' && currentRenewalInfo ? currentRenewalInfo : {}) }
+    : {}
+  const newYearBlocked = item.newYearVersions && (
+    !user?.name?.trim() || !selected?.name?.trim() ||
+    (diwaliVersion === 'renewal' && (!currentRenewalInfo?.policyNumber || !currentRenewalInfo?.dueDate || !(Number(currentRenewalInfo?.premium) > 0)))
+  )
 
   // Server-side search — minimum 2 characters, top 20 results
   useEffect(() => {
@@ -290,7 +299,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
         selected.name || 'there',
         item.messageOnly ? '' : linkUrl(token),
         user?.name || 'Your Advisor',
-        { contentTitle: item.title, rpmPhone: user?.phone || '', designation: user?.designation || 'Relationship Manager', ...diwaliContext }
+        { contentTitle: item.title, rpmPhone: user?.phone || '', designation: user?.designation || 'Relationship Manager', ...diwaliContext, ...newYearContext }
       )
     : ''
 
@@ -331,11 +340,11 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 ? <CreativePreview item={item} name={name} designation={designation} />
                 : <InteractivePreview item={item} name={name} />
               }
-              {item.diwaliVersions && (
+              {(item.diwaliVersions || item.newYearVersions) && (
                 <div className="px-4 pt-3 pb-1 bg-gray-50 border-t border-[#e4e7f0]">
                   <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-2">Message version</p>
                   <div className="flex bg-white border border-[#e4e7f0] rounded-lg overflow-hidden">
-                    {Object.entries(DIWALI_VERSIONS).map(([key, label]) => (
+                    {Object.entries(item.newYearVersions ? NEW_YEAR_VERSIONS : DIWALI_VERSIONS).map(([key, label]) => (
                       <button
                         key={key}
                         onClick={() => setDiwaliVersion(key)}
@@ -355,8 +364,9 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 customerName={preselectedCustomer?.name}
                 contentTitle={item.title}
                 rpmPhone={user?.phone}
+                rpmName={item.newYearVersions ? user?.name : undefined}
                 designation={designation}
-                extraContext={item.diwaliVersions ? { ...diwaliContext, placeholders: !selected } : {}}
+                extraContext={item.newYearVersions ? newYearContext : item.diwaliVersions ? { ...diwaliContext, placeholders: !selected } : {}}
               />
             </div>
 
@@ -498,7 +508,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 <div className="bg-[#dcf8c6] rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
                   <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">{activeMsg}</p>
                 </div>
-                {selected?.persona && (
+                {selected?.persona && !item.newYearVersions && (
                   <button
                     onClick={() => setUsePersonaMessage(v => !v)}
                     className={`self-start text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
@@ -537,10 +547,16 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 </div>
               </div>
 
+              {newYearBlocked && (
+                <p className="text-red-600 text-xs" role="alert">
+                  {!user?.name?.trim() ? 'Your profile needs a name before sharing.' : !selected?.name?.trim() ? 'This customer needs a name before sharing.' : renewalLoading ? 'Loading renewal details…' : 'Policy number, due date and premium must be available in policy data before sharing this version.'}
+                </p>
+              )}
+
               <div className="flex gap-2">
                 <button
                   onClick={hasShareImage ? openWhatsApp : copyMessage}
-                  disabled={hasShareImage && imageGenerating}
+                  disabled={newYearBlocked || (hasShareImage && imageGenerating)}
                   title={hasShareImage ? 'Share image and message' : 'Copy message'}
                   className={`flex-1 py-3 rounded-xl border-2 text-sm font-semibold transition-all ${
                     copied
@@ -552,7 +568,7 @@ export default function ShareFlow({ item, onClose, preselectedCustomer }) {
                 </button>
                 <button
                   onClick={openWhatsApp}
-                  disabled={imageGenerating}
+                  disabled={newYearBlocked || imageGenerating}
                   title={imageGenerating ? 'Preparing image…' : 'Share image and message'}
                   className="flex-1 py-3 rounded-xl bg-[#25d366] hover:bg-[#1ebe5d] disabled:opacity-50 disabled:cursor-wait text-white text-sm font-semibold transition-colors flex items-center justify-center gap-1.5"
                 >

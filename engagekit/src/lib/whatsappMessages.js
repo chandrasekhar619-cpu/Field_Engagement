@@ -403,6 +403,26 @@ export const DIWALI_VERSIONS = {
   renewal: 'Diwali wishes + renewal summary',
 }
 
+export const NEW_YEAR_VERSIONS = {
+  wishes: 'Send New Year Wish',
+  renewal: 'Send New Year Wish + Renewal Summary',
+}
+
+function getNewYearMessage(version, customerName, link, rpmName, context = {}) {
+  const footer = `Warm regards,\n${rpmName || 'Your Advisor'}\n*Edelweiss Life Insurance*`
+  const name = customerName || 'there'
+
+  if (version === 'renewal') {
+    const amount = Number(String(context.premium ?? '').replace(/[^\d.]/g, ''))
+    const policyNumber = context.policyNumber || '[Policy Number]'
+    const dueDate = context.dueDate ? formatDiwaliDueDate(context.dueDate) : '[Due Date]'
+    const premium = amount > 0 ? amount.toLocaleString('en-IN') : '[Amount]'
+    return `Dear ${name},\n\nHappy New Year! Wishing you and your loved ones a safe, healthy, and joyful 2027—thank you for trusting us with what matters most.\n\nTo keep your family’s safety net uninterrupted as the year turns, here is your upcoming policy renewal summary:\n\n• *Policy No:* ${policyNumber}\n• *Due Date:* ${dueDate}\n• *Premium Due:* ₹${premium}\n\nWe also made a little something for you—a quick 2027 resolution card to set your intentions for the year ahead. Give it a try below!\n\n👉 ${link}\n\n${footer}`
+  }
+
+  return `Dear ${name},\n\nHappy New Year! Wishing you and your loved ones a safe, healthy, and joyful 2027—we’re truly grateful to be a small part of your journey.\n\nHere’s a little something we made for you: a simple 2027 resolution card to capture what matters most this year. Tap the link below to give it a try!\n\n👉 ${link}\n\n${footer}`
+}
+
 function getDiwaliMessage(version, customerName, link, rpmName, context = {}) {
   const name = customerName || 'there'
   const advisor = rpmName || 'Your Advisor'
@@ -425,6 +445,10 @@ function getDiwaliMessage(version, customerName, link, rpmName, context = {}) {
 }
 
 export function getWhatsAppMessage(demoType, persona, customerName, link, rpmName, context = {}) {
+  if (context.newYearVersion) {
+    return getNewYearMessage(context.newYearVersion, customerName, link, rpmName, context)
+  }
+
   if (context.diwaliVersion) {
     return getDiwaliMessage(context.diwaliVersion, customerName, link, rpmName, context)
   }

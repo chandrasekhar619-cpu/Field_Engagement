@@ -37,6 +37,7 @@ const DEMOS = {
   'book-insight':    BookInsight,
   'financial-playbook-kids': FinancialPlaybookKids,
   'bonus-announcement': BonusAnnouncement,
+  'new-year-2027':   () => <iframe title="My 2027 Promise Card" src="/new-year-2027.html" style={{ width: '100%', height: '100dvh', border: 0, display: 'block' }} />,
 }
 
 async function fetchIp() {
@@ -274,6 +275,10 @@ export default function CustomerLanding() {
   const Demo = DEMOS[content?.demoType]
 
   // Word game: Demo manages its own 100dvh container + customer header internally
+  if (content?.demoType === 'new-year-2027') {
+    return <Demo />
+  }
+
   if (content?.demoType === 'life-word') {
     return (
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#0d2244' }}>

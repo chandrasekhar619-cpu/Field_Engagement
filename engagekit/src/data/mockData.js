@@ -31,6 +31,18 @@ export const contentItems = [
     diwaliVersions: true,
   },
   {
+    id: 'new-year-2027',
+    emoji: '🎊',
+    category: 'Festive',
+    title: 'New Year 2027',
+    description: 'Share a New Year wish and a 2027 promise card, with an optional renewal summary.',
+    personas: [],
+    languages: ['EN'],
+    demoType: 'new-year-2027',
+    newYearVersions: true,
+    previewSrc: '/new-year-2027.html',
+  },
+  {
     id: '14',
     emoji: '🎁',
     category: 'Festive',

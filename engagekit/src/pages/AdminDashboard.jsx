@@ -55,6 +55,7 @@ function mapEngagementLabel(link) {
   if (link.content_id === 'financial-playbook-kids')                       return 'Financial Playbook for Kids'
   if (link.content_id === '1' || link.content_type === 'Quiz')            return 'Persona Quiz'
   if (link.content_id === '5')                                             return 'Diwali Savings Gift'
+  if (link.content_id === 'new-year-2027')                                 return 'New Year 2027'
   if (link.content_id === '8')                                             return 'Birthday Wealth Wish'
   if (link.content_id === '12')                                            return 'New Year Goal Setter'
   if (link.content_type)                                                   return `${link.content_type} — ${link.content_id}`

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My 2027 Promise Card | Edelweiss Life Insurance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --edelweiss-blue: #003B73;
+      --edelweiss-blue-dark: #002850;
+      --edelweiss-orange: #F37021;
+      --edelweiss-orange-hover: #DC5F14;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(165deg, #F3F7FB 0%, #FFFFFF 50%, #FFF7F2 100%);
+      min-height: 100vh;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Smooth view transitions */
+    .fade-slide-in {
+      animation: fadeSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Clickable pill suggestion buttons */
+    .chip-btn {
+      transition: all 0.18s ease;
+      border: 1.5px solid #D2E0EE;
+      background-color: #FFFFFF;
+      color: var(--edelweiss-blue);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--edelweiss-orange);
+      background-color: #FFF4EC;
+      color: #C9520B;
+    }
+
+    .chip-btn.active {
+      background-color: var(--edelweiss-orange);
+      border-color: var(--edelweiss-orange);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(243, 112, 33, 0.28);
+    }
+
+    /* Input fields */
+    .capsule-input {
+      transition: all 0.2s ease;
+      border: 1.5px solid #D2E0EE;
+      background-color: #F9FBFD;
+    }
+
+    .capsule-input:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: var(--edelweiss-blue);
+      box-shadow: 0 0 0 3px rgba(0, 59, 115, 0.12);
+    }
+
+    /* Primary vibrant orange CTA button */
+    .cta-btn {
+      background-color: var(--edelweiss-orange);
+      box-shadow: 0 10px 24px -6px rgba(243, 112, 33, 0.45);
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .cta-btn:hover {
+      background-color: var(--edelweiss-orange-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -6px rgba(243, 112, 33, 0.55);
+    }
+
+    .cta-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Lock-screen-ready summary card */
+    .summary-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFD 100%);
+      border: 1.5px solid #DCE7F2;
+    }
+
+    .answer-box {
+      background-color: #FFFFFF;
+      border: 1px solid #E2ECF5;
+      border-left: 4px solid var(--edelweiss-orange);
+    }
+
+    /* Gentle shake validation */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: gentleShake 0.36s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Centered Container -->
+  <main class="w-full max-w-md mx-auto px-4 py-6 sm:py-10 flex-1 flex flex-col justify-center">
+
+    <!-- STEP 1: Interactive Form View -->
+    <section id="form-view" class="bg-white rounded-3xl shadow-xl shadow-[#003B73]/10 border border-[#E2ECF5] overflow-hidden fade-slide-in">
+
+      <!-- Bold Solid Royal Blue Header Bar (Text Top Right, No Logo, No Orange Strip) -->
+      <header class="w-full bg-[#003B73] px-6 py-4 flex items-center justify-end">
+        <span class="text-white font-bold text-sm sm:text-base tracking-wide">
+          Edelweiss Life Insurance
+        </span>
+      </header>
+
+      <div class="p-6 sm:p-7">
+        <!-- Intro -->
+        <div class="text-center mb-6">
+          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#F37021] mb-2">
+            My 2027 Promise Card
+          </p>
+          <h1 class="text-2xl sm:text-[26px] font-extrabold text-[#003B73] leading-tight tracking-tight">
+            Happy New Year!
+          </h1>
+          <p class="mt-2 text-sm sm:text-[15px] text-slate-600 font-medium">
+            Claim your 2027 in 3 words.
+          </p>
+        </div>
+
+        <!-- Inline Error Banner (Replaces alert) -->
+        <div id="error-banner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-[#FFF4EC] border border-[#F37021]/30 text-[#B84C0D] text-xs font-semibold text-center">
+          Please tap a button or type your own word for all 3 questions.
+        </div>
+
+        <!-- 3 Interactive Questions -->
+        <form id="capsule-form" class="space-y-5" novalidate>
+
+          <!-- Question 1 -->
+          <div>
+            <label for="q1-input" class="block text-sm font-bold text-[#003B73] mb-2">
+              1. Your word for 2027:
+            </label>
+            <input
+              id="q1-input"
+              type="text"
+              maxlength="30"
+              placeholder="Tap a word below or type your own..."
+              class="capsule-input w-full px-4 py-3 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400"
+            >
+            <div class="flex flex-wrap gap-2 mt-2.5" data-target="q1-input">
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Peace</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Growth</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Travel</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Joy</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Health</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div>
+            <label for="q2-input" class="block text-sm font-bold text-[#003B73] mb-2">
+              2. One dream destination with your family:
+            </label>
+            <input
+              id="q2-input"
+              type="text"
+              maxlength="36"
+              placeholder="Tap a choice below or type your own..."
+              class="capsule-input w-full px-4 py-3 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400"
+            >
+            <div class="flex flex-wrap gap-2 mt-2.5" data-target="q2-input">
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Mountains</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Beaches</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Hometown</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Domestic</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">International</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div>
+            <label for="q3-input" class="block text-sm font-bold text-[#003B73] mb-2">
+              3. Your #1 priority this year:
+            </label>
+            <input
+              id="q3-input"
+              type="text"
+              maxlength="30"
+              placeholder="Tap a word below or type your own..."
+              class="capsule-input w-full px-4 py-3 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400"
+            >
+            <div class="flex flex-wrap gap-2 mt-2.5" data-target="q3-input">
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Family</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Health</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Savings</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Happiness</button>
+              <button type="button" class="chip-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">Balance</button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="cta-btn w-full py-3.5 px-6 rounded-2xl text-white font-bold text-sm sm:text-base tracking-wide mt-2 cursor-pointer"
+          >
+            Create My 2027 Card
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- STEP 2: Lock-Screen-Ready Summary Card View -->
+    <section id="result-view" class="hidden fade-slide-in">
+
+      <!-- Screenshot-Ready Card -->
+      <div class="summary-card rounded-3xl shadow-2xl shadow-[#003B73]/15 overflow-hidden">
+
+        <!-- Bold Solid Royal Blue Header Bar (Text Top Right) -->
+        <header class="w-full bg-[#003B73] px-6 py-4 flex items-center justify-end">
+          <span class="text-white font-bold text-sm sm:text-base tracking-wide">
+            Edelweiss Life Insurance
+          </span>
+        </header>
+
+        <div class="p-6 sm:p-8">
+          <!-- Title -->
+          <div class="text-center mb-7">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#FFF4EC] text-[#F37021] text-[11px] font-bold uppercase tracking-wider mb-3">
+              Happy New Year 2027
+            </span>
+            <h2 class="text-2xl sm:text-[26px] font-extrabold text-[#003B73] leading-tight tracking-tight">
+              My 2027<br>Promise Card
+            </h2>
+          </div>
+
+          <!-- Answers Display -->
+          <div class="space-y-4">
+            <div class="answer-box rounded-2xl px-5 py-4 shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                My word for 2027
+              </p>
+              <p id="res-q1" class="text-xl font-extrabold text-[#003B73] break-words">Peace</p>
+            </div>
+
+            <div class="answer-box rounded-2xl px-5 py-4 shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Dream destination with family
+              </p>
+              <p id="res-q2" class="text-xl font-extrabold text-[#F37021] break-words">Mountains</p>
+            </div>
+
+            <div class="answer-box rounded-2xl px-5 py-4 shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                My #1 priority this year
+              </p>
+              <p id="res-q3" class="text-xl font-extrabold text-[#003B73] break-words">Family</p>
+            </div>
+          </div>
+
+          <!-- Subtle Closing Wish inside Card -->
+          <p class="mt-7 text-center text-xs font-semibold text-slate-500">
+            Here’s to moments that matter most in 2027.
+          </p>
+        </div>
+      </div>
+
+      <!-- Warm Reminder & Privacy Reassurance Below Card -->
+      <div class="mt-5 bg-white rounded-2xl p-5 shadow-md border border-[#E2ECF5] text-center space-y-2.5">
+        <p class="text-sm font-semibold text-[#003B73] leading-relaxed">
+          P.S. This card also makes a nice phone lock screen, if you ever want a quiet reminder.
+        </p>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Your answers stay completely private—just a little New Year pause, made with warmth by us.
+        </p>
+
+        <div class="pt-2">
+          <button
+            id="edit-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border-2 border-[#003B73] text-xs font-bold text-[#003B73] hover:bg-[#003B73] hover:text-white transition-colors cursor-pointer"
+          >
+            Edit / Go Back
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Manages clickable suggestion pills, input sync,
+     * validation, card reveal, and subtle confetti celebration.
+     */
+    const formView = document.getElementById('form-view');
+    const resultView = document.getElementById('result-view');
+    const form = document.getElementById('capsule-form');
+    const errorBanner = document.getElementById('error-banner');
+    const editBtn = document.getElementById('edit-btn');
+
+    const q1Input = document.getElementById('q1-input');
+    const q2Input = document.getElementById('q2-input');
+    const q3Input = document.getElementById('q3-input');
+
+    const resQ1 = document.getElementById('res-q1');
+    const resQ2 = document.getElementById('res-q2');
+    const resQ3 = document.getElementById('res-q3');
+
+    // Bind clickable suggestion pills to their respective inputs
+    document.querySelectorAll('[data-target]').forEach(group => {
+      const targetId = group.getAttribute('data-target');
+      const inputEl = document.getElementById(targetId);
+      const buttons = group.querySelectorAll('.chip-btn');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          inputEl.value = btn.textContent.trim();
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          errorBanner.classList.add('hidden');
+        });
+      });
+
+      // Keep active pill highlighted if user types a matching word manually
+      inputEl.addEventListener('input', () => {
+        const currentVal = inputEl.value.trim().toLowerCase();
+        buttons.forEach(b => {
+          if (b.textContent.trim().toLowerCase() === currentVal) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+        errorBanner.classList.add('hidden');
+      });
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const a1 = q1Input.value.trim();
+      const a2 = q2Input.value.trim();
+      const a3 = q3Input.value.trim();
+
+      if (!a1 || !a2 || !a3) {
+        errorBanner.classList.remove('hidden');
+        formView.classList.remove('shake');
+        void formView.offsetWidth;
+        formView.classList.add('shake');
+        return;
+      }
+
+      // Populate summary card
+      resQ1.textContent = a1;
+      resQ2.textContent = a2;
+      resQ3.textContent = a3;
+
+      // Transition smoothly to summary view
+      formView.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      resultView.classList.remove('fade-slide-in');
+      void resultView.offsetWidth;
+      resultView.classList.add('fade-slide-in');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Trigger celebratory confetti
+      launchConfetti();
+    });
+
+    // Go back to edit answers
+    editBtn.addEventListener('click', () => {
+      resultView.classList.add('hidden');
+      formView.classList.remove('hidden');
+      formView.classList.remove('fade-slide-in');
+      void formView.offsetWidth;
+      formView.classList.add('fade-slide-in');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Lightweight Canvas Confetti
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ['#F37021', '#FF9B59', '#003B73', '#2E7CC4', '#FDE0C8'];
+      confettiPieces = [];
+
+      const count = 85;
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+          y: canvas.height * 0.28 + (Math.random() - 0.5) * 60,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 8.5,
+          vy: Math.random() * -8 - 2,
+          gravity: 0.22 + Math.random() * 0.08,
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+
+      if (animationId) cancelAnimationFrame(animationId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vRot;
+        if (p.y > canvas.height * 0.65) {
+          p.opacity -= 0.025;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.opacity);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      confettiPieces = confettiPieces.filter(p => p.opacity > 0 && p.y < canvas.height + 20);
+
+      if (confettiPieces.length > 0) {
+        animationId = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        animationId = null;
+      }
+    }
+  </script>
+</body>
+</html>
