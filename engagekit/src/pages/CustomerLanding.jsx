@@ -86,7 +86,11 @@ export default function CustomerLanding() {
           .single()
 
         if (cancelled) return
-        if (stErr || !shareToken) {
+        if (stErr && stErr.code !== 'PGRST116') {
+          setError('We could not verify this link because the service is unavailable. Please try again later.')
+          return
+        }
+        if (!shareToken) {
           setError('This link has expired.')
           return
         }
@@ -131,7 +135,11 @@ export default function CustomerLanding() {
           .eq('link_id', linkRecord.id)
           .eq('action', 'opened')
         if (cancelled) return
-        if (openCountErr || (openCount ?? 0) >= 5) {
+        if (openCountErr) {
+          setError('We could not check this link’s open limit because the service is unavailable. Please try again later.')
+          return
+        }
+        if ((openCount ?? 0) >= 5) {
           setError('This link has reached its 5-open limit. Please ask the sender to share a new link.')
           return
         }
